@@ -4,7 +4,6 @@
 #include <dt-bindings/zmk/input_transform.h>
 #include <input/processors.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
-#include <scroll-snap.dtsi>
 
 #define Mac_Default_Layer 0
 #define Win_Default_Layer 1
@@ -44,12 +43,49 @@
         ;
 };
 
-&zip_scroll_snap {
-    require-n-samples = <8>;
-    immediate-snap-threshold = <750>;
-    lock-duration-ms = <175>;
-    lock-for-next-n-events = <8>;
-    idle-reset-timeout-ms = <175>;
+// 慣性スクロール（縦横の自動判定・速度調整・慣性をまとめて行う）
+// センサーの報告間隔が 15ms なので、時間に関わる値は README の 8ms 向けの例から変えている
+#define ROBA_SCROLL_COMMON \
+    compatible = "zmk,input-processor-roba-scroll"; \
+    #input-processor-cells = <0>; \
+    /* 縦横の判定 */ \
+    axis-mode = <0>; \
+    axis = <0>; \
+    snap-x-ratio = <5 8>; \
+    snap-y-ratio = <8 5>; \
+    snap-events = <4>; \
+    snap-switch = <10>; \
+    /* スクロール速度（1/25。手動と慣性で共通） */ \
+    scale = <1>; \
+    scale-div = <25>; \
+    /* 慣性の始まりやすさ（start を下げると弱い弾きでも始まる） */ \
+    gain = <500>; \
+    blend = <500>; \
+    start = <25>; \
+    move = <20>; \
+    min-events = <3>; \
+    decel-samples = <2>; \
+    release = <40>; \
+    /* 慣性の長さ（decay-* を上げると長く流れる。3つは同じ値にする） */ \
+    tick = <15>; \
+    decay-fast = <965>; \
+    decay-slow = <965>; \
+    decay-tail = <965>; \
+    friction = <50>; \
+    stop = <3>; \
+    span = <3000>;
+
+/ {
+    // layer のレイヤーを離すと慣性も止まる
+    roba_scroll_mac: roba_scroll_mac {
+        ROBA_SCROLL_COMMON
+        layer = <Mac_Common_Layer>;
+    };
+
+    roba_scroll_win: roba_scroll_win {
+        ROBA_SCROLL_COMMON
+        layer = <Win_Common_Layer>;
+    };
 };
 
 // L長押し: macOS用マウスジェスチャー
@@ -355,12 +391,20 @@
                            <&zip_xy_scaler 1 1>,
                            <&zip_temp_layer AML_Layer 5000>;
 
-        scroll-layer {
-            layers = <Mac_Common_Layer Win_Common_Layer>;
-            input-processors = <&zip_xy_to_scroll_mapper>, 
+        // process-next は付けない
+        // （後段の zip_gesture_code_restore がスクロールをカーソル移動に変えてしまう）
+        scroll-layer-mac {
+            layers = <Mac_Common_Layer>;
+            input-processors = <&zip_xy_to_scroll_mapper>,
                                <&zip_scroll_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>,
-                               <&zip_scroll_scaler 1 25>,
-                               <&zip_scroll_snap>;
+                               <&roba_scroll_mac>;
+        };
+
+        scroll-layer-win {
+            layers = <Win_Common_Layer>;
+            input-processors = <&zip_xy_to_scroll_mapper>,
+                               <&zip_scroll_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>,
+                               <&roba_scroll_win>;
         };
 
         o-gesture-win-layer {

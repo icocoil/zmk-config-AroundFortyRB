@@ -8,9 +8,12 @@ manifest:
     # RGB Widgetモジュール
     - name: caksoylar
       url-base: https://github.com/caksoylar
-    # スクロールスナップモジュール
+    # マウスジェスチャーモジュール
     - name: kot149
       url-base: https://github.com/kot149
+    # 慣性スクロールモジュール
+    - name: 46slv
+      url-base: https://github.com/46slv
   projects:
     # ZMK main を SHA で pin（Zephyr 4.1 / 将来の v0.4.0 タグ相当）
     # v0.4.0 がリリースされたら revision: v0.4.0 に差し替えるだけでよい
@@ -27,9 +30,10 @@ manifest:
     - name: zmk-rgbled-widget
       remote: caksoylar
       revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b
-    - name: zmk-scroll-snap
-      remote: kot149
-      revision: v1
+    # 慣性スクロール（縦横の自動判定も含む）。動作が変わらないよう SHA で pin
+    - name: zmk-input-processor-roba-scroll
+      remote: 46slv
+      revision: 07051cf24ed9600d293477edfa28cbf4237155c9
     # マウスジェスチャーモジュール
     - name: zmk-mouse-gesture
       remote: kot149
