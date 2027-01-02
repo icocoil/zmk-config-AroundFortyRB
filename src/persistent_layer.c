@@ -83,7 +83,8 @@ static int persistent_layer_set(const char *name, size_t len, settings_read_cb r
 static int persistent_layer_commit(void) {
     // レイヤー 0 は常に有効。範囲外の値（設定変更前の保存値など）は無視する
     if (saved_layer > 0 && saved_layer < CONFIG_PERSISTENT_LAYER_BASE_COUNT) {
-        zmk_keymap_layer_activate(saved_layer);
+        // &to と同じくロック付きで有効化する
+        zmk_keymap_layer_activate(saved_layer, true);
     }
 
     return 0;
