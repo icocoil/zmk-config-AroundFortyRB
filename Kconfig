@@ -1,16 +1,21 @@
 config PERSISTENT_LAYER
-    bool "Restore a layer after deep sleep or reset"
+    bool "Restore the base layer after deep sleep or reset"
     depends on SETTINGS
     depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
     help
       Deep sleep powers the SoC off, so the active layers are lost on wake.
-      Save whether one layer is active to flash and restore it on boot.
+      Save the number of the selected base layer to flash and restore it on
+      boot.
 
 if PERSISTENT_LAYER
 
-config PERSISTENT_LAYER_ID
-    int "Layer to save and restore"
-    default 1
+config PERSISTENT_LAYER_BASE_COUNT
+    int "Number of base layers"
+    range 1 32
+    default 2
+    help
+      Layers 0 to N-1 are treated as base layers. Do not include layers that
+      are activated temporarily, such as an auto mouse layer.
 
 config PERSISTENT_LAYER_SAVE_DELAY_MS
     int "Delay before saving a layer change, in milliseconds"
