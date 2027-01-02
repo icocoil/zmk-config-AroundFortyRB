@@ -1,0 +1,1 @@
+target_sources_ifdef(CONFIG_PERSISTENT_LAYER app PRIVATE src/persistent_layer.c)
