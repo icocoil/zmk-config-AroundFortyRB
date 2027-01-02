@@ -54,7 +54,7 @@ static int layer_listener(const zmk_event_t *eh) {
 ZMK_LISTENER(persistent_layer, layer_listener);
 ZMK_SUBSCRIPTION(persistent_layer, zmk_layer_state_changed);
 
-static int settings_set(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
+static int persistent_layer_set(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
     if (!settings_name_steq(name, "active", NULL)) {
         return -ENOENT;
     }
@@ -68,7 +68,7 @@ static int settings_set(const char *name, size_t len, settings_read_cb read_cb, 
 }
 
 // 全設定の読み込み後に呼ばれる
-static int settings_commit(void) {
+static int persistent_layer_commit(void) {
     if (saved_active) {
         zmk_keymap_layer_activate(CONFIG_PERSISTENT_LAYER_ID);
     }
@@ -76,5 +76,5 @@ static int settings_commit(void) {
     return 0;
 }
 
-SETTINGS_STATIC_HANDLER_DEFINE(persistent_layer, "persistent_layer", NULL, settings_set,
-                               settings_commit, NULL);
+SETTINGS_STATIC_HANDLER_DEFINE(persistent_layer, "persistent_layer", NULL, persistent_layer_set,
+                               persistent_layer_commit, NULL);
